@@ -1,0 +1,64 @@
+import discord
+from discord.ext import commands
+import os
+import random
+
+# ========================================
+# НАСТРОЙКИ
+# ========================================
+TOKEN = os.environ.get("DISCORD_TOKEN")  # Въвеждаш го в Replit Secrets
+CHANNEL_ID = 1424868584185659444  # <-- твоят канал, готово
+PREFIX = "!"
+
+intents = discord.Intents.default()
+bot = commands.Bot(command_prefix=PREFIX, intents=intents)
+
+# ========================================
+# КОМАНДИ
+# ========================================
+
+@bot.event
+async def on_ready():
+    print(f"✅ Ботът е онлайн като {bot.user}")
+    channel = bot.get_channel(CHANNEL_ID)
+    if channel:
+        await channel.send("🤖 PUBG ботът е стартиран успешно и е готов за команди!")
+    else:
+        print("⚠️ Channel ID не е открит. Провери дали ботът има достъп до канала.")
+
+@bot.command()
+async def testpubg(ctx):
+    """Симулация на мач (без PUBG API)"""
+    fake_data = {
+        "map": random.choice(["Erangel", "Miramar", "Sanhok", "Vikendi", "Taego", "Deston"]),
+        "kills": random.randint(0, 15),
+        "damage": round(random.uniform(100, 2000), 1),
+        "win_place": random.randint(1, 100),
+        "time": random.randint(300, 1800)
+    }
+
+    embed = discord.Embed(
+        title=f"🎮 Симулирана PUBG игра",
+        description=f"@{ctx.author.display_name} е изиграл нов мач!",
+        color=discord.Color.gold()
+    )
+    embed.add_field(name="🏆 Място", value=fake_data["win_place"], inline=True)
+    embed.add_field(name="💀 Убийства", value=fake_data["kills"], inline=True)
+    embed.add_field(name="🔥 Щети", value=fake_data["damage"], inline=True)
+    embed.add_field(name="🕒 Време", value=f"{fake_data['time']//60} мин.", inline=True)
+    embed.add_field(name="🗺️ Мап", value=fake_data["map"], inline=True)
+
+    channel = bot.get_channel(CHANNEL_ID)
+    if channel:
+        await channel.send(embed=embed)
+    else:
+        await ctx.send(embed=embed)
+
+# ========================================
+# СТАРТИРАНЕ
+# ========================================
+
+if TOKEN is None:
+    print("❌ ГРЕШКА: Няма зададен DISCORD_TOKEN в Replit Secrets.")
+else:
+    bot.run(TOKEN)
